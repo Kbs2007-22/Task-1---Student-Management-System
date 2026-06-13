@@ -1,0 +1,164 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+#include <vector>
+
+using namespace std;
+
+// Structure to represent a Student record
+struct Student {
+    string id;
+    string name;
+    int age;
+    string course;
+};
+
+// Function declarations
+void addStudent(vector<Student>& database);
+void displayAllStudents(const vector<Student>& database);
+void updateStudent(vector<Student>& database);
+void deleteStudent(vector<Student>& database);
+void showMenu();
+
+int main() {
+    // This vector acts as our temporary database since online compilers block file writing
+    vector<Student> studentDatabase;
+    int choice;
+    
+    do {
+        showMenu();
+        cout << "Enter your choice (1-5): ";
+        while (!(cin >> choice)) {
+            cout << "Invalid input. Please enter a number (1-5): ";
+            cin.clear();
+            cin.ignore(123, '\n');
+        }
+        cin.ignore(); // Clear newline character from buffer
+
+        switch (choice) {
+            case 1:
+                addStudent(studentDatabase);
+                break;
+            case 2:
+                displayAllStudents(studentDatabase);
+                break;
+            case 3:
+                updateStudent(studentDatabase);
+                break;
+            case 4:
+                deleteStudent(studentDatabase);
+                break;
+            case 5:
+                cout << "\nThank you for using the Student Management System. Goodbye!\n";
+                break;
+            default:
+                cout << "\nInvalid choice! Please try again.\n";
+        }
+        cout << "\n";
+    } while (choice != 5);
+
+    return 0;
+}
+
+void showMenu() {
+    cout << "=========================================\n";
+    cout << "        STUDENT MANAGEMENT SYSTEM        \n";
+    cout << "      (Online Compiler Mock Version)     \n";
+    cout << "=========================================\n";
+    cout << "1. Add New Student\n";
+    cout << "2. Display All Students\n";
+    cout << "3. Update Student Record\n";
+    cout << "4. Delete Student Record\n";
+    cout << "5. Exit\n";
+    cout << "=========================================\n";
+}
+
+// Feature 1: Add a new student to the virtual database
+void addStudent(vector<Student>& database) {
+    Student s;
+    cout << "\n--- Add New Student ---\n";
+    cout << "Enter Student ID: ";
+    getline(cin, s.id);
+    cout << "Enter Full Name: ";
+    getline(cin, s.name);
+    cout << "Enter Age: ";
+    cin >> s.age;
+    cin.ignore();
+    cout << "Enter Course: ";
+    getline(cin, s.course);
+
+    database.push_back(s);
+    cout << "\nStudent record added successfully to temporary memory!\n";
+}
+
+// Feature 2: Display all students from the virtual database
+void displayAllStudents(const vector<Student>& database) {
+    if (database.empty()) {
+        cout << "\nNo student records found in memory. Try adding a student first!\n";
+        return;
+    }
+
+    cout << "\n-----------------------------------------------------------------------\n";
+    cout << left << setw(10) << "ID" << setw(25) << "Name" << setw(8) << "Age" << setw(20) << "Course" << "\n";
+    cout << "-----------------------------------------------------------------------\n";
+
+    for (const auto& s : database) {
+        cout << left << setw(10) << s.id << setw(25) << s.name << setw(8) << s.age << setw(20) << s.course << "\n";
+    }
+    cout << "-----------------------------------------------------------------------\n";
+}
+
+// Feature 3: Update an existing student's details
+void updateStudent(vector<Student>& database) {
+    if (database.empty()) {
+        cout << "\nNo records available to update.\n";
+        return;
+    }
+
+    string targetID;
+    cout << "\nEnter Student ID to update: ";
+    getline(cin, targetID);
+
+    bool found = false;
+    for (auto& s : database) {
+        if (s.id == targetID) {
+            found = true;
+            cout << "\nRecord Found! Enter New Details:\n";
+            cout << "Enter New Full Name: ";
+            getline(cin, s.name);
+            cout << "Enter New Age: ";
+            cin >> s.age;
+            cin.ignore();
+            cout << "Enter New Course: ";
+            getline(cin, s.course);
+            cout << "\nStudent record updated successfully!\n";
+            break;
+        }
+    }
+
+    if (!found) {
+        cout << "\nStudent ID not found!\n";
+    }
+}
+
+// Feature 4: Delete a student's record
+void deleteStudent(vector<Student>& database) {
+    if (database.empty()) {
+        cout << "\nNo records available to delete.\n";
+        return;
+    }
+
+    string targetID;
+    cout << "\nEnter Student ID to delete: ";
+    getline(cin, targetID);
+
+    for (auto it = database.begin(); it != database.end(); ++it) {
+        if (it->id == targetID) {
+            database.erase(it);
+            cout << "\nStudent record deleted successfully!\n";
+            return;
+        }
+    }
+
+    cout << "\nStudent ID not found!\n";
+}
